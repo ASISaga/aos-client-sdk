@@ -92,6 +92,7 @@ from aos_client.models import (
 )
 from aos_client.app import AOSApp, WorkflowRequest, workflow_template
 from aos_client.auth import AOSAuth, TokenClaims
+from aos_client.observability import ObservabilityConfig
 from aos_client.service_bus import AOSServiceBus
 from aos_client.registration import AOSRegistration, AppRegistration
 from aos_client.deployment import AOSDeployer, DeploymentResult
@@ -104,6 +105,7 @@ __all__ = [
     "AOSDeployer",
     "AOSRegistration",
     "AOSServiceBus",
+    "ObservabilityConfig",
     "WorkflowRequest",
     "workflow_template",
     # Core models

@@ -1,6 +1,7 @@
 """Tests for AOS Client SDK observability module."""
 
 import pytest
+from aos_client import ObservabilityConfig as PublicObservabilityConfig
 from aos_client.observability import (
     ObservabilityConfig,
     CorrelationContext,
@@ -17,6 +18,9 @@ from aos_client.observability import (
 
 
 class TestObservabilityConfig:
+    def test_public_export(self):
+        assert PublicObservabilityConfig is ObservabilityConfig
+
     def test_defaults(self):
         config = ObservabilityConfig()
         assert config.structured_logging is True

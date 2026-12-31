@@ -1,8 +1,8 @@
 # aos-client-sdk Repository Specification
 
-**Version**: 1.0.0  
+**Version**: 1.1.0  
 **Status**: Active  
-**Last Updated**: 2026-03-07
+**Last Updated**: 2026-12-31
 
 ## Overview
 
@@ -169,6 +169,40 @@ The SDK connects to the AOS ecosystem at two levels:
 3. **Foundry-internal** — Foundry Agent Service is an AOS implementation detail, never exposed to SDK consumers
 4. **Enterprise-ready** — Knowledge Base, Risk Registry, Audit Trail, Covenant Management, Analytics built in
 5. **Testable** — `MockAOSClient` enables full unit testing without AOS infrastructure
+
+## Code Compliance Audit
+
+States below reflect this repository's current code and tests. “Partial” means the SDK exposes only part of the described behavior or the claim depends on an external service that this repository cannot verify. The Boardroom 5.0 architecture questions are recorded here without rewriting the existing claims; they need a proposal in `ASISaga/architect-agent`.
+
+| Requirement | State | Code evidence / observation |
+|-------------|-------|-----------------------------|
+| SDK framework exports: `AOSApp`, `AOSClient`, `AOSAuth`, `AOSServiceBus`, `AOSRegistration`, `AOSDeployer` | built | All are imported and included in `aos_client.__all__`. |
+| SDK owns Azure Functions scaffolding, HTTP/Service Bus triggers, and auth middleware through `AOSApp` | partial | `AOSApp.get_blueprint()` registers workflow HTTP routes, optional Service Bus result handling, health, and auth; the host application must register the Blueprint. |
+| AOS infrastructure owns agent lifecycle, orchestration, messaging, storage, and monitoring | partial | The SDK calls AOS endpoints and does not implement these backend services; their Boardroom 5.0 ownership and storage topology are external to this repository. |
+| RealmOfAgents owns the agent catalog; client applications own business workflows | built | `AOSClient` has catalog methods; this SDK does not implement client-application workflow definitions. |
+| Python 3.10+, package version 7.0.0, `pydantic`, `aiohttp`, Azure/AOS/intelligence extras | built | Declared in `pyproject.toml`; Python minimum is `>=3.10`. |
+| Tests use pytest and pytest-asyncio with automatic asyncio mode; pylint is the linter | built | Test dependencies and `asyncio_mode = "auto"` are configured in `pyproject.toml`; CI runs pytest and pylint. |
+| `azure.yaml` provides Azure Developer CLI build/deploy configuration | partial | The file exists, but its service uses `host: ai.agent`; this alone does not establish the Azure Functions deployment described elsewhere in the spec. |
+| Listed `src/aos_client` modules, `tests/`, `examples/`, `pyproject.toml`, and `azure.yaml` layout | built | The listed paths exist in the repository. |
+| AOSApp setup example imports `AOSApp` and `ObservabilityConfig` from `aos_client` | built | `ObservabilityConfig` is exported from the package root. |
+| Workflow registration example uses `WorkflowRequest`, async client calls, and an orchestration result | built | `AOSApp.workflow()` registers handlers; `AOSClient.start_orchestration()` accepts purpose and context. |
+| `function_app.py` entry point calls `app.get_functions()` | missing | The implementation provides `get_blueprint()`; `tests/test_app.py` explicitly asserts `get_functions()` is absent. |
+| `MockAOSClient` supports local workflow tests | built | The mock implements client APIs and is covered by `tests/test_testing_mock.py`. |
+| Documented install, pytest, pylint, and targeted-test commands | built | Dependencies and the commands are present in `pyproject.toml` and the test/lint configuration is exercised by CI. |
+| CI runs pytest and pylint on Python 3.10, 3.11, and 3.12 for pushes and pull requests to `main` | built | `.github/workflows/ci.yml` defines the stated matrix, events, and commands. |
+| `business-infinity` consumes this SDK | partial | This repository provides the SDK; the external client integration is not verified by this code audit. |
+| `aos-dispatcher` is the HTTP + Service Bus orchestration dispatcher used by the SDK | partial | The SDK has HTTP/service-bus client code, but the dispatcher architecture is external and the claim that it is an Azure Functions dispatcher is stale against Boardroom 5.0. |
+| `realm-of-agents` supplies agents through `AOSClient.list_agents()` | partial | The client has an agent-catalog request path; the live external catalog is not verified here. |
+| MCP calls use an MCP endpoint via the dispatcher | partial | MCP client methods exist; the stated dispatcher route and Boardroom 5.0 service topology are not verified here. |
+| Optional `aos-kernel` integration delegates agent lifecycle to `FoundryAgentManager` | partial | `foundry.py` attempts the optional integration; installed-kernel behavior is not established by the standard test suite. |
+| Optional `aos-intelligence` enables LoRA routing | partial | The optional dependency and conditional import exist; the integration's runtime behavior is not established by the standard test suite. |
+| `purpose-driven-agent` is the base class for agents orchestrated by this SDK | missing | No dependency or direct use of this base class appears in the SDK code. |
+| Ecosystem HTTP calls target dispatcher, catalog, and MCP routes as described | partial | Client HTTP APIs are implemented, but the remote routes and their ownership are outside this repository's tests. The dispatcher assertion needs Boardroom 5.0 review. |
+| Foundry remains internal and is never exposed to SDK consumers | partial | Foundry classes are not exported at package root, but `aos_client.foundry` is an importable module and Foundry is named in package metadata and documentation. Hosted-agent behavior is not proven by these tests. |
+| Knowledge Base, Risk Registry, Audit Trail, Covenants, and Analytics are built in | partial | Corresponding SDK methods and models exist; the SDK cannot verify whether these capabilities use separate stores or the Boardroom 5.0 Mind as the one store. |
+| `MockAOSClient` enables unit testing without AOS infrastructure | built | Mock client behaviors are covered by unit tests. |
+| `.github/specs/workflows.md` business workflow implementations (`strategic-review`, `market-analysis`, `budget-approval`, selection/template/update handlers) | missing | The spec names `src/business_infinity/workflows.py`, which is not part of this SDK. Per the repository role above, client apps own business workflow definitions. |
+| `.github/specs/enterprise-capabilities.md` workflow handlers (`knowledge-search`, risk, decision, covenant, agent, and MCP workflows) | missing | This spec describes BusinessInfinity workflow handlers, not SDK handlers. Related client methods exist, but the workflow implementations are not part of this repository. |
 
 ## References
 
