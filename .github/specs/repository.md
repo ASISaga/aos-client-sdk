@@ -1,7 +1,9 @@
 # aos-client-sdk Repository Specification
 
-**Version**: 1.1.0  
-**Status**: Active  
+**Version**: 1.1.0
+
+**Status**: Active
+
 **Last Updated**: 2026-12-31
 
 ## Overview
