@@ -8,7 +8,7 @@ version = "7.0.0"
 description = "Application framework and client SDK for building Azure Functions apps powered by the Agent Operating System — all orchestration managed internally by Foundry Agent Service"
 readme = "README.md"
 license = {text = "Apache-2.0"}
-requires-python = ">=3.10"
+requires-python = ">=3.12"
 
 dependencies = [
     "pydantic>=2.0.0",
