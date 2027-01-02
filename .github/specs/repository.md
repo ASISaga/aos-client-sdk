@@ -29,7 +29,7 @@
 
 | Component | Technology |
 |-----------|-----------|
-| Runtime | Python 3.10+ |
+| Runtime | Python 3.12+ |
 | Package | `aos-client-sdk` (`aos_client`) — version 7.0.0 |
 | Core deps | `pydantic>=2.0.0`, `aiohttp>=3.9.0` |
 | Azure extras (`[azure]`) | `azure-identity`, `azure-servicebus`, `azure-functions` |
@@ -133,7 +133,7 @@ pylint src/aos_client/ --disable=C0114,C0115,C0116
 pytest tests/test_app.py -v
 ```
 
-**CI**: GitHub Actions runs `pytest` and `pylint` across Python 3.10, 3.11, and 3.12 on every push/PR to `main`.
+**CI**: GitHub Actions runs `pytest` and `pylint` on Python 3.12 on every push/PR to `main`.
 
 → **CI workflow**: `.github/workflows/ci.yml`
 
